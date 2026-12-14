@@ -287,6 +287,12 @@ function render() {
   if (state.degree === "bachelor" && !meta.hasBachelor) state.degree = "master";
 
   const degreeTabs = document.getElementById("uni-degree-tabs");
+  degreeTabs.querySelectorAll("[data-degree]").forEach(button => {
+    const selected = button.dataset.degree === state.degree;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  requestAnimationFrame(() => syncIndicator(document.getElementById("uni-degree-indicator"), degreeTabs.querySelector(".pill.active")));
   degreeTabs.style.display = meta.hasBachelor && meta.hasMaster ? "inline-flex" : "none";
 
   renderUniLogo(meta);

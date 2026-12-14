@@ -1,4 +1,4 @@
-const state = { degree: "bachelor", compareIds: [null, null], secondCompareVisible: false };
+const state = { degree: new URLSearchParams(location.search).get("degree") === "master" ? "master" : "bachelor", compareIds: [null, null], secondCompareVisible: false };
 
 /* ЛОГОТИПИ ЗАКЛАДІВ — щоб повернути кольорові кола з ініціалами як було,
    просто зміни SHOW_INSTITUTION_LOGOS на false (нижче) і нічого більше
@@ -275,7 +275,12 @@ function render() {
   document.getElementById("uni-content").style.display = "";
   document.getElementById("uni-not-found").style.display = "none";
 
-  document.title = `${meta.name} — ${t("meta.uniTitleSuffix")}`;
+  document.title = getLang() === "uk" ? `${meta.name} — вступ на журналістику, бали та заяви | ПроМедіа` : `${meta.name} — ${t("meta.uniTitleSuffix")}`;
+  if (getLang() === "uk") {
+    const description = `${meta.name}. Середній конкурсний бал та кількість заяв на журналістику за роками за даними ЄДЕБО.`;
+    document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(el => el.content = description);
+    document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(el => el.content = document.title);
+  }
 
   // якщо для обраного рівня немає даних узагалі — переключитись на доступний
   if (state.degree === "master" && !meta.hasMaster) state.degree = "bachelor";

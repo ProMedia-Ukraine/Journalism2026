@@ -1,4 +1,4 @@
-const state = { degree: new URLSearchParams(location.search).get("degree") === "master" ? "master" : "bachelor", compareIds: [null, null], secondCompareVisible: false };
+const state = { degree: location.hash === "#master" || new URLSearchParams(location.search).get("degree") === "master" ? "master" : "bachelor", compareIds: [null, null], secondCompareVisible: false };
 
 /* ЛОГОТИПИ ЗАКЛАДІВ — щоб повернути кольорові кола з ініціалами як було,
    просто зміни SHOW_INSTITUTION_LOGOS на false (нижче) і нічого більше
@@ -35,12 +35,18 @@ const INSTITUTION_LOGOS = {
   "ucu": "https://commons.wikimedia.org/wiki/Special:FilePath/UkrainianCatholicUniversitylogo.png?width=200"
 };
 
+// Чи є заклад у даних цього рівня хоч за один рік. Реєстр js/data.js містить і демо-список,
+// тож без перевірки УКУ чи НаУКМА відкривалися б на порожній вкладці «Бакалавр».
+function hasRows(id, degree) {
+  return DB.years.some((year) => (yearSnapshot(year)[degree] || []).some((r) => r.id === id));
+}
+
 function findUniMeta(id) {
   const src = DB.allUniversitiesMeta().get(id);
   if (!src) return null;
   const name = typographicQuotes(localizedUniName(src.name, src.nameEn));
   const short = getLang() === "en" ? (src.shortEn || src.short) : getLang() === "crh" ? transliterateUk(src.short) : src.short;
-  return { id, name, short, hue: src.hue, hasBachelor: !!src.hasBachelor, hasMaster: !!src.hasMaster };
+  return { id, name, short, hue: src.hue, hasBachelor: hasRows(id, "bachelor"), hasMaster: hasRows(id, "master") };
 }
 
 /* показує лого закладу (якщо є в INSTITUTION_LOGOS і прапорець увімкнено),
@@ -260,7 +266,8 @@ function buildAnalysisText(first, latest) {
 
 function render() {
   const params = new URLSearchParams(location.search);
-  const id = params.get("id");
+  // Готові сторінки /university/<id>/ мають data-uni-id; university.html?id=… — запасний варіант.
+  const id = document.body.dataset.uniId || params.get("id");
   const meta = id ? findUniMeta(id) : null;
 
   if (!meta) {
@@ -276,11 +283,11 @@ function render() {
   document.getElementById("uni-not-found").style.display = "none";
 
   document.title = getLang() === "uk" ? `${meta.name} — вступ на журналістику, бали та заяви | ПроМедіа` : `${meta.name} — ${t("meta.uniTitleSuffix")}`;
-  if (getLang() === "uk") {
-    const description = `${meta.name}. Середній конкурсний бал та кількість заяв на журналістику за роками за даними ЄДЕБО.`;
-    document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(el => el.content = description);
-    document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(el => el.content = document.title);
-  }
+  const description = getLang() === "uk"
+    ? `${meta.name}. Середній конкурсний бал та кількість заяв на журналістику за роками за даними ЄДЕБО.`
+    : `${meta.name}. ${t("meta.uniDesc")}`;
+  document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(el => el.content = description);
+  document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(el => el.content = document.title);
 
   // якщо для обраного рівня немає даних узагалі — переключитись на доступний
   if (state.degree === "master" && !meta.hasMaster) state.degree = "bachelor";
@@ -523,4 +530,8 @@ function boot() {
   render();
 }
 
-(window.siteContentReady || Promise.resolve()).then(boot);
+Promise.all([realDataReady, window.siteContentReady]).then(([dataOk]) => {
+  // Без повних справжніх даних нічого не малюємо: на сторінці лишаються цифри, записані під час збірки.
+  if (dataOk) boot();
+  document.documentElement.dataset.ready = dataOk ? "real" : "failed";
+});

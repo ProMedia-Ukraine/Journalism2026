@@ -345,7 +345,7 @@ function render() {
       tr.innerHTML = `
         <td><div class="rank">${r.rank || "—"}</div></td>
         <td>
-          <a class="univ-cell" href="university.html?id=${encodeURIComponent(r.id)}">
+          <a class="univ-cell" href="${uniHref(r.id)}">
             <div class="univ-name">${uniName(r, uniRegistry)}</div>
           </a>
         </td>
@@ -496,7 +496,7 @@ function initUniSearch() {
       const rawName = localizedUniName(u.name, u.nameEn);
       return typographicQuotes(rawName).toLowerCase() === value || rawName.toLowerCase() === value;
     });
-    if (match) location.href = `university.html?id=${encodeURIComponent(match.id)}`;
+    if (match) location.href = uniHref(match.id);
   }
 
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
@@ -520,4 +520,8 @@ function boot() {
   initChartTooltips();
 }
 
-(window.siteContentReady || Promise.resolve()).then(boot);
+Promise.all([realDataReady, window.siteContentReady]).then(([dataOk]) => {
+  // Без повних справжніх даних нічого не малюємо: на сторінці лишаються цифри, записані під час збірки.
+  if (dataOk) boot();
+  document.documentElement.dataset.ready = dataOk ? "real" : "failed";
+});

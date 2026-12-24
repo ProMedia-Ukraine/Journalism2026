@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/prerender.mjs",
     "diagnose-edbo": "node scripts/diagnose-edbo.mjs",
     "diagnose-promedia": "node scripts/diagnose-promedia.mjs",
     "diagnose-edbo-history": "node scripts/diagnose-edbo-history.mjs",

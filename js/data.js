@@ -226,6 +226,7 @@ async function loadRealHistoricalData() {
   );
 
   let anyUpdated = false;
+  let failed = 0;
   results.forEach((r, i) => {
     const year = PAST_YEARS[i];
     if (r.status === "fulfilled") {
@@ -233,6 +234,7 @@ async function loadRealHistoricalData() {
       BY_YEAR[year] = { dates: [snap.date], snapshots: { [snap.date]: snap } };
       anyUpdated = true;
     } else {
+      failed += 1;
       console.warn(`Не вдалось завантажити реальні дані ЄДЕБО за ${year} рік, лишаю згенерований fallback:`, r.reason);
     }
   });
@@ -240,9 +242,10 @@ async function loadRealHistoricalData() {
   if (anyUpdated && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("edbo-data-updated"));
   }
+  return failed === 0;
 }
 
-loadRealHistoricalData();
+const historicalDataReady = loadRealHistoricalData();
 
 /* Офіційний підсумковий знімок 2026 року. Назву 2026-current.json збережено
    для сумісності з колишнім оперативним контуром; якщо файл недоступний,
@@ -259,12 +262,18 @@ async function loadRealCurrentData() {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("edbo-data-updated"));
     }
+    return true;
   } catch (err) {
     console.warn("Не вдалося завантажити офіційний знімок ЄДЕБО за 2026 рік, лишаю fallback:", err);
+    return false;
   }
 }
 
-loadRealCurrentData();
+/* Чекаємо на справжні дані ЄДЕБО, перш ніж малювати цифри: інакше сторінка на мить (а пошуковик —
+   назавжди) бачила б згенеровані fallback-значення. true — усі роки завантажено; false — чогось
+   бракує, і тоді app.js / university.js лишають готовий HTML зі збірки (scripts/prerender.mjs). */
+const realDataReady = Promise.all([historicalDataReady, loadRealCurrentData()])
+  .then((ok) => ok.every(Boolean));
 
 /* Англійські назви/абревіатури для закладів, яких немає в кураторському
    демо-списку BACHELOR_UNIS/MASTER_UNIS (тобто відомі лише з реальних

@@ -18,28 +18,21 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Journalism Program Trends — Ukrainian Journalism Schools Ranking" data-i18n-content="meta.uniDefaultTitle" />
 <meta name="twitter:description" content="Popularity trend of a journalism school or program: average competitive score and number of applications by year." data-i18n-content="meta.uniDesc" />
-<link rel="icon" href="../favicon.png" type="image/png" />
-<link rel="stylesheet" href="../css/style.css" />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<link rel="stylesheet" href="/css/style.css" />
 <!-- Google tag (gtag.js) -->
 <script async src="https://news.promedia.report/js/promedia-analytics.js"></script>
-<script>
-const profileId = new URLSearchParams(location.search).get("id");
-if (profileId && /^[a-z0-9-]+$/.test(profileId)) {
-  const link = document.createElement("link");
-  link.rel = "canonical";
-  link.href = "https://ratings.promedia.report/en/university.html?id=" + profileId;
-  document.head.append(link);
-  const ogUrl = document.querySelector('meta[property="og:url"]');
-  if (ogUrl) ogUrl.content = link.href;
-  for (const code of ["uk","en","crh","x-default"]) {
-    const alt = document.createElement("link");
-    alt.rel = "alternate"; alt.hreflang = code;
-    alt.href = "https://ratings.promedia.report/" + (["en","crh"].includes(code) ? code + "/" : "") + "university.html?id=" + profileId;
-    document.head.append(alt);
-  }
-}
+<script id="legacy-profile">
+// Стара адреса university.html?id=… веде на готову сторінку /university/<id>/.
+// Список закладів підставляє збірка (scripts/prerender.mjs); без неї сторінка працює, як раніше.
+(function () {
+  const prerendered = /*PRERENDERED*/[];
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+  if (prerendered.includes(id)) location.replace("/en/university/" + id + "/" + (params.get("degree") === "master" ? "#master" : location.hash));
+})();
 </script></head>
-<body data-root="../">
+<body data-root="/">
 <promedia-global-header></promedia-global-header>
 <script>localStorage.setItem('site-lang', 'en'); document.documentElement.lang = 'en';</script>
 
@@ -47,14 +40,14 @@ if (profileId && /^[a-z0-9-]+$/.test(profileId)) {
 
   <div class="page-nav-row">
 
-    <a class="back-link" href="index.html" data-i18n="nav.backToRating">← До рейтингу</a>
+    <a class="back-link" href="/en/" data-i18n="nav.backToRating">← До рейтингу</a>
 
   </div>
 
 
 
   <div id="uni-not-found" class="empty-state uni-not-found" style="display:none">
-    <span data-i18n="empty.uniNotFound">Такий заклад освіти не знайдено.</span> <a href="index.html" data-i18n="empty.backToRating">Повернутись до рейтингу →</a>
+    <span data-i18n="empty.uniNotFound">Такий заклад освіти не знайдено.</span> <a href="/en/" data-i18n="empty.backToRating">Повернутись до рейтингу →</a>
   </div>
 
   <div id="uni-content">
@@ -166,9 +159,9 @@ if (profileId && /^[a-z0-9-]+$/.test(profileId)) {
 
 </main>
 
-<script src="../js/i18n.js?v=20261002-paths"></script>
-<script src="../js/data.js?v=20261031-root"></script>
-<script src="../js/university.js?v=20261214-seo"></script>
+<script src="/js/i18n.js?v=20261224-prerender"></script>
+<script src="/js/data.js?v=20261224-prerender"></script>
+<script src="/js/university.js?v=20261224-prerender"></script>
 <script defer src="https://news.promedia.report/js/promedia-memorial-popup.js"></script>
 <promedia-global-footer></promedia-global-footer>
 <script defer src="https://news.promedia.report/js/promedia-global-shell.js"></script>

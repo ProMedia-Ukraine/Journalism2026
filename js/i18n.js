@@ -550,6 +550,12 @@ function transliterateUk(value) {
   return String(value || "").replace(/[А-ЩЬЮЯҐЄІЇа-щьюяґєії'’ʼ]/g, (ch) => (ch in UK_LATIN ? UK_LATIN[ch] : ch));
 }
 
+// Постійна адреса сторінки закладу мовою сторінки; #master відкриває вкладку магістратури.
+function uniHref(id, degree) {
+  const lang = getLang();
+  return `${lang === "uk" ? "" : `/${lang}`}/university/${encodeURIComponent(id)}/${degree === "master" ? "#master" : ""}`;
+}
+
 // Назва закладу мовою сторінки: en — англійська (якщо є), crh — латинська
 // транслітерація української, uk — як є.
 function localizedUniName(name, nameEn) {
